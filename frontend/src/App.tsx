@@ -131,7 +131,6 @@ function App() {
                                 >
                                     <X size={24}/>
                                 </motion.button>
-
                                 <div className="modal-caption">{selectedImg.title}</div>
                             </motion.div>
                         </div>
