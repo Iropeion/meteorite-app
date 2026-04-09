@@ -1,0 +1,14 @@
+# 忽略后端 Python 虚拟环境
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# 忽略前端依赖插件库
+node_modules/
+dist/
+.DS_Store
+
+# 忽略 IDE 配置文件（可选，建议忽略）
+.idea/
+.vscode/

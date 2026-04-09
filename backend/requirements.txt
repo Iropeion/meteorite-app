@@ -1,0 +1,12 @@
+# Web 框架核心
+fastapi
+uvicorn
+
+# 图像处理核心
+opencv-python-headless
+numpy
+scipy
+matplotlib
+
+# 处理文件上传（FastAPI 必须）
+python-multipart

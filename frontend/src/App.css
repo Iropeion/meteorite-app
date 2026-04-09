@@ -1,0 +1,201 @@
+/* ============================================================
+   --- 1. 基础环境 (保持不变) ---
+   ============================================================ */
+:root {
+    font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    color-scheme: light;
+    background-color: #f8fafc;
+    color: #1e293b;
+}
+
+html, body, #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #f8fafc;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ============================================================
+   --- 2. 上传框 (完全还原你的初始版本) ---
+   ============================================================ */
+.upload-section {
+    width: 700px;
+    height: 450px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    /* 找回你最喜欢的虚线边框 */
+    border: 2px dashed #cbd5e1;
+    background-color: #ffffff;
+
+    cursor: pointer;
+    border-radius: 24px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+.upload-section:hover {
+    border-color: #3b82f6;
+    background-color: #f1f5f9;
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.upload-icon {
+    width: 64px;
+    height: 64px;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+}
+
+.upload-hint {
+    font-size: 0.9rem;
+    color: #94a3b8;
+    margin-top: 1rem;
+}
+
+/* ============================================================
+   --- 3. 左侧序列列表 (精准修复消失问题) ---
+   ============================================================ */
+.original-gallery {
+    width: 260px;
+    flex-shrink: 0;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+}
+
+.gallery-track {
+    display: flex;
+    flex-direction: column; /* 关键：变为纵向排列 */
+    gap: 16px; /* 每一项之间的垂直间距 */
+    padding: 10px;
+    max-height: 500px; /* 或者 height: 100%; 取决于你的布局 */
+    overflow-y: auto; /* 内容超出高度时显示垂直滚动条 */
+    overflow-x: hidden; /* 隐藏水平滚动，防止图片太宽产生左右晃动 */
+}
+
+.mini-preview-wrapper {
+    flex-shrink: 0;
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important; /* 强制正方形 */
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid #334155;
+    background: #000;
+    position: relative; /* 必须：作为图片的定位基准 */
+    display: block !important;
+}
+
+.mini-preview-wrapper img.mini-preview {
+    /* 核心：用绝对定位把图片钉在黑框里 */
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+
+    /* 核心：确保图片完整填充且不透明 */
+    object-fit: cover !important;
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+
+    /* 核心：强行截断 Framer Motion 可能导致的“缩放为零”动画 */
+    transform: none !important;
+}
+
+/* ============================================================
+   --- 4. 右侧网格与全屏 (保持你现在满意的效果) ---
+   ============================================================ */
+.app-main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.app-main:has(.results-section) {
+    align-items: flex-start;
+}
+
+.results-section {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    max-width: 1400px;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.result-card .image-wrapper img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+}
+
+/* 全屏大图容器 */
+.global-modal-root {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-close-icon-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 10002;
+}
+
+.model-back-div{
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    pointer-events: none; /* 点击空白穿透到背景 */
+}
+
+.modal-b {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.9);
+}
+
+.img-big{
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+    display: block;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+    border-radius: 8px;
+}
