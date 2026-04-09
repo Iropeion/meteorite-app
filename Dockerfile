@@ -20,7 +20,10 @@ RUN npm run build
 # ==========================================
 # 阶段二：构建 Python 后端并集成前端静态文件
 # ==========================================
-FROM python:3.9-slim
+FROM python:3.10-slim
+
+RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources || \
+    sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list
 
 # 安装 OpenCV 运行所需的最小化系统动态库
 RUN apt-get update && apt-get install -y \
@@ -32,7 +35,10 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /app/backend
 
 # 先拷贝 Python 依赖清单并安装
-COPY backend/requirements.txt .
+COPY ./requirements.txt .
+
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 RUN pip install --no-cache-dir -r requirements.txt
 
 # --- 关键：从上一个 Node 阶段拷贝 React 编译好的静态文件 ---

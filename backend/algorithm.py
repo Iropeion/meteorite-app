@@ -1,8 +1,9 @@
 import cv2
-from backend.LSD_detect import detect_lines_lsd, run_inversion, show_only_3d_result, show_only_3d_result_plotly
-from backend.ORB_mask_register import register_images
-from backend.blur import blur_mosaic
-from backend.pre_process import pre_process
+import numpy as np
+from LSD_detect import detect_lines_lsd, run_inversion, show_only_3d_result_plotly
+from ORB_mask_register import register_images
+from blur import blur_mosaic
+from pre_process import pre_process
 import io
 import base64
 import matplotlib.pyplot as plt
@@ -18,8 +19,8 @@ def process_meteorite_image(img_list):
     processed_images = pre_process(img_list)
     registered_img = register_images(processed_images)
     blured_img = blur_mosaic(registered_img)
-    chart, detected_img, angles = detect_lines_lsd(registered_img, blured_img)
-    best_fit = run_inversion(angles)
+    chart, detected_img, angles, counts = detect_lines_lsd(registered_img, blured_img)
+    best_fit = run_inversion(np.radians(angles))
     img_3D_json = show_only_3d_result_plotly(best_fit.x)
 
     # 2. 定义辅助函数：统一转换图片为 Base64
@@ -46,9 +47,9 @@ def process_meteorite_image(img_list):
 
     # 模拟一些算法分析数据
     analysis_data = {
-        "crater_count": 12,  # 模拟识别到的陨石坑数量
-        "average_diameter": "4.5mm",  # 模拟平均直径
-        "status": "Processed"
+        "counts": counts,  # 模拟识别到线段数量
+        "angles": angles.tolist(),  # 模拟平均直径
+        "status": "Succeed"
     }
 
     # 4. 统一打包返回

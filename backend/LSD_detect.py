@@ -3,7 +3,6 @@ import numpy as np
 from scipy.signal import find_peaks
 from scipy.optimize import minimize
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import plotly.graph_objects as go
 import plotly.io as pio
 
@@ -27,10 +26,12 @@ def detect_lines_lsd(original_img, img, min_length=20, bin_size=4):
     if len(line_img.shape) == 2:
         line_img = cv2.cvtColor(line_img, cv2.COLOR_GRAY2BGR)
 
+    counts_out = 0
     # 绘制底色绿线
     for line in lines:
         x1, y1, x2, y2 = line[0]
         if np.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2) > min_length:
+            counts_out += 1
             cv2.line(line_img, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 0), 1)
 
     # 1. 角度统计
@@ -55,7 +56,7 @@ def detect_lines_lsd(original_img, img, min_length=20, bin_size=4):
     # 2. 寻找峰值
     # 关键：设置合适的 distance，不要用 1，建议设为 15-20 度对应的 bin 数
     peak_dist_bins = max(1, int(15 / bin_size))
-    peaks_ext, _ = find_peaks(extended_counts, distance=peak_dist_bins, prominence=np.max(counts) * 0.05)
+    peaks_ext, _ = find_peaks(extended_counts, distance=peak_dist_bins, prominence=np.max(counts) * 0.01)
 
     # 3. 筛选位于“中间”那段 180 度里的峰值
     # 这样既考虑了前后的回环，又不用担心重复
@@ -81,7 +82,7 @@ def detect_lines_lsd(original_img, img, min_length=20, bin_size=4):
     print("-" * 30)
     print(f"系统检测到的 4 个主方向角度 (单位: 度):")
     for i, angle in enumerate(chosen_angles_deg):
-        print(f"方向 {i+1}: {angle:.2f}°")
+        print(f"方向 {i + 1}: {angle:.2f}°")
     print("-" * 30)
 
     for target_angle_deg in chosen_angles_deg:
@@ -94,7 +95,7 @@ def detect_lines_lsd(original_img, img, min_length=20, bin_size=4):
 
         for line in lines:
             x1, y1, x2, y2 = line[0]
-            length = np.sqrt((x2 - x1)**2 + (y2 - y1)**2)
+            length = np.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
             angle = np.degrees(np.arctan2(y2 - y1, x2 - x1)) % 180
 
             diff = abs(angle - target_angle_deg)
@@ -112,11 +113,11 @@ def detect_lines_lsd(original_img, img, min_length=20, bin_size=4):
         if not rhos: continue
 
         # 增加 Rho 直方图的分辨率
-        rho_bins_count = max(50, int(diag_len // 5)) # 固定一个较大的值或者用 diag_len / 5
+        rho_bins_count = max(50, int(diag_len // 5))  # 固定一个较大的值或者用 diag_len / 5
         rho_counts, rho_bins = np.histogram(rhos, bins=rho_bins_count, weights=seg_weights)
 
         best_rho_idx = np.argmax(rho_counts)
-        best_rho = (rho_bins[best_rho_idx] + rho_bins[best_rho_idx+1]) / 2
+        best_rho = (rho_bins[best_rho_idx] + rho_bins[best_rho_idx + 1]) / 2
 
         # 降低容差，只找真正共线的线段 (建议设为 15-30)
         rho_tol = 30
@@ -129,10 +130,10 @@ def detect_lines_lsd(original_img, img, min_length=20, bin_size=4):
         if cluster_pts:
             pts = np.array(cluster_pts)
             # 根据角度选择主轴方向排序，防止红线长度缩水
-            if 45 < target_angle_deg < 135: # 趋向垂直
+            if 45 < target_angle_deg < 135:  # 趋向垂直
                 p1 = pts[np.argmin(pts[:, 1])]
                 p2 = pts[np.argmax(pts[:, 1])]
-            else: # 趋向水平
+            else:  # 趋向水平
                 p1 = pts[np.argmin(pts[:, 0])]
                 p2 = pts[np.argmax(pts[:, 0])]
             representative_lines.append((p1, p2))
@@ -151,7 +152,7 @@ def detect_lines_lsd(original_img, img, min_length=20, bin_size=4):
     ax2.bar(np.radians(bin_edges[:-1]), counts, width=np.radians(bin_size), align='edge', color='seagreen', alpha=0.8)
 
     fig.tight_layout()
-    return fig, line_img, np.radians(np.sort(chosen_angles_deg))
+    return fig, line_img, np.sort(chosen_angles_deg), counts_out
 
 
 def run_inversion(obs_four_angles):
@@ -209,38 +210,6 @@ def get_six_inter_angles(angles_rad):
             if diff > np.pi / 2: diff = np.pi - diff
             inter_angles.append(diff)
     return np.sort(inter_angles)
-
-
-def show_only_3d_result(best_params):
-    print(f"--- Debug Graphics ---")
-    print(f"Type: {type(best_params)}")
-    print(f"Value: {best_params}")
-
-    theta, phi = best_params
-    fig = plt.figure(figsize=(8, 8))
-    ax = fig.add_subplot(111, projection='3d')
-
-    # 1. 绘制正八面体 (参考系)
-    v = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]])
-    faces = [[v[0], v[2], v[4]], [v[0], v[3], v[4]], [v[1], v[2], v[4]], [v[1], v[3], v[4]],
-             [v[0], v[2], v[5]], [v[0], v[3], v[5]], [v[1], v[2], v[5]], [v[1], v[3], v[5]]]
-    # 八面体外壳设为极淡的灰色
-    ax.add_collection3d(Poly3DCollection(faces, facecolors='cyan', alpha=0.05, edgecolors='gray', linewidths=0.5))
-
-    # 2. 绘制反演出的切面 (红色半透明)
-    nz = np.array([np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi), np.cos(theta)])
-    x, y = np.meshgrid(np.linspace(-1.2, 1.2, 10), np.linspace(-1.2, 1.2, 10))
-    if abs(nz[2]) > 0.05:
-        z = (-nz[0] * x - nz[1] * y) / nz[2]
-        ax.plot_surface(x, y, z, color='red', alpha=0.6, antialiased=True)
-
-    # 设置视角与标签
-    ax.set_xlim([-1.2, 1.2])
-    ax.set_ylim([-1.2, 1.2])
-    ax.set_zlim([-1.2, 1.2])
-    ax.set_title(f"Inferred Octahedral Section\nTheta={np.degrees(theta):.1f}°, Phi={np.degrees(phi):.1f}°")
-    ax.axis('off')  # 隐藏坐标轴，突出几何体
-    return fig
 
 
 def show_only_3d_result_plotly(best_params):

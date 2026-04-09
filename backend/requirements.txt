@@ -7,6 +7,7 @@ opencv-python-headless
 numpy
 scipy
 matplotlib
+plotly
 
 # 处理文件上传（FastAPI 必须）
 python-multipart

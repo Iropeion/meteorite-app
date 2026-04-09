@@ -69,7 +69,7 @@ function App() {
                                     onSelectImage={handleSelectImage}
                                 />
                                 {analysisData && <DataPanel data={analysisData}/>}
-                                <button className="reset-btn" onClick={reset}>重新上传分析</button>
+                                <button className="btn-outline" onClick={reset}>重新上传分析</button>
                             </div>
                         </motion.div>
                     )}

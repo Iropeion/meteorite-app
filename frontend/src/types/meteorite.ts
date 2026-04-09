@@ -5,8 +5,8 @@ export interface BackendResponse {
         result_3d: any;
     };
     analysis_data: {
-        crater_count: number;
-        average_diameter: string;
+        counts: number;
+        angles: number[];
         status: string;
         angles_summary?: string;
     };
